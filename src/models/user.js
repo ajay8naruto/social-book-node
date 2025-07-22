@@ -1,0 +1,81 @@
+const mongoose = require('mongoose')
+const bcrypt = require('bcryptjs')
+const jwt = require('jsonwebtoken')
+
+const SIGNATURE = '635e18112b64dbb7acd4be7dc287fb591db89ecab9124d8c81bf09d51bdf758f'
+
+const userSchema = new mongoose.Schema({
+    userName: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    password: {
+        type: String,
+        required: true
+    },
+    fullName: {
+        type: String,
+        required: true
+    },
+    bio: {
+        type: String
+    },
+    tokens: [{
+        token: {
+            type: String,
+            required: true
+        }
+    }]
+})
+
+userSchema.virtual('posts', {
+    ref: 'Post',
+    localField: '_id',
+    foreignField: 'owner'
+})
+
+// available for User model
+// for checking username and password is correct or not
+userSchema.statics.findByCredentials = async function (userName, password) {
+    const user = await User.findOne({ userName })
+    if (!user) {
+        throw new Error('Incorrect username or password')
+    }
+    const isPasswordMatch = await bcrypt.compare(password, user.password)
+    if (!isPasswordMatch) {
+        throw new Error('Incorrect username or password')
+    }
+    return user;
+}
+
+// available for instance of User i.e., user
+// for generating auth token on login or creating a user
+userSchema.methods.generateAuthToken = async function () {
+    const user = this;
+    const token = jwt.sign({
+        sub: user.userName,
+        fullName: user.fullName,
+        id: user._id,
+        bio: user.bio
+    }, SIGNATURE, {
+        expiresIn: '30 minutes'
+    })
+    user.tokens = user.tokens.concat({ token })
+    await user.save();
+    return token;
+}
+
+// for an instance of user, a middleware
+// for hashing password before saving, as findOneAndUpdate bypasses mongoose
+userSchema.pre('save', async function (next) {
+    const user = this;
+    if (user.isModified('password')) {
+        user.password = await bcrypt.hash(user.password, 8)
+    }
+    next()
+})
+
+const User = mongoose.model('User', userSchema)
+
+module.exports = User
