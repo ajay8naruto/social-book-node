@@ -1,5 +1,5 @@
 const express = require('express');
-const User = require('../models/User');
+const User = require('../models/user');
 const auth = require('../middleware/auth')
 
 const router = new express.Router();
@@ -47,6 +47,23 @@ router.get('/find-users', auth, async (req, res) => {
         res.send(users)
     } catch (error) {
         res.status(400).send({ message: "bad request" })
+    }
+})
+
+router.get('/refresh', auth, async (req, res) => {
+    res.send({ message: "Authorized" })
+})
+
+router.get('/check-username', async (req, res) => {
+    try {
+        const username = req.query.username;
+        const user = await User.findOne({ userName: username })
+        if (!user) {
+            return res.send({ isUnique: true })
+        }
+        res.send({ isUnique: false })
+    } catch (error) {
+        res.status(400).send({ message: "Something went wrong" })
     }
 })
 

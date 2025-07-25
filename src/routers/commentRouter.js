@@ -21,7 +21,11 @@ router.post('/post-comment', auth, async (req, res) => {
         })
 
         await comment.save();
-        res.status(201).send({ message: "comment posted" })
+        await comment.populate({
+            path: 'user',
+            select: 'fullName'
+        })
+        res.status(201).send({ message: "comment posted", comment })
     } catch (error) {
         res.status(400).send({ message: error.message })
     }
@@ -47,6 +51,12 @@ router.get('/get-latest-comment', auth, async (req, res) => {
     try {
         const postId = req.query.post;
         const latestComment = await Comment.find({ post: postId }).sort({ createdAt: -1 }).limit(1)
+        await Promise.all(latestComment.map(async (comment) => {
+            await comment.populate({
+                path: 'user',
+                select: 'fullName'
+            })
+        }))
         res.send({ latestComment: latestComment[0] })
     } catch (error) {
         res.status(400).send({ message: error.message })

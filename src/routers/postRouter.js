@@ -1,7 +1,7 @@
 const express = require('express')
 const Post = require('../models/post')
+const User = require('../models/user')
 const auth = require('../middleware/auth')
-const User = require('../models/User')
 
 const router = new express.Router()
 
@@ -96,6 +96,37 @@ router.post('/create-post', auth, async (req, res) => {
         })
         await post.save();
         res.status(201).send({ message: 'Post created' })
+    } catch (error) {
+        res.status(400).send({ message: error.message })
+    }
+})
+
+router.put('/post-like-dislike', auth, async (req, res) => {
+    try {
+        const postId = req.query.post;
+        const post = await Post.findOne({ _id: postId })
+        const userId = req.user._id;
+
+        let hasLikedBefore = false;
+        post.likes.forEach((ele) => {
+            if (ele.user.equals(userId)) {
+                hasLikedBefore = true;
+            }
+        });
+
+        console.log(hasLikedBefore)
+        if (hasLikedBefore) { // remove userId
+            post.likes = post.likes.filter(ele => !ele.user.equals(userId))
+        } else {
+            post.likes.push({ user: userId })
+        }
+        await post.save()
+        if (hasLikedBefore) {
+            return res.send({ isLiked: false })
+        } else {
+            return res.send({ isLiked: true})
+        }
+
     } catch (error) {
         res.status(400).send({ message: error.message })
     }
