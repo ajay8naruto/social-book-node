@@ -27,7 +27,7 @@ router.get('/my-posts', auth, async (req, res) => {
         await Promise.all(posts.map(async post => {
             await post.populate({
                 path: 'owner',
-                select: 'fullName'
+                select: 'fullName avatar'
             })
         }))
         res.send({ posts, hasMore: page * limit < totalPosts })
@@ -49,7 +49,7 @@ router.get('/load-posts', auth, async (req, res) => {
             posts.map(async (post) => {
                 await post.populate({
                     path: 'owner',
-                    select: 'fullName'
+                    select: 'fullName avatar'
                 })
             })
         )

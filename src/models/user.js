@@ -26,7 +26,10 @@ const userSchema = new mongoose.Schema({
             type: String,
             required: true
         }
-    }]
+    }],
+    avatar: {
+        type: String
+    }
 })
 
 userSchema.virtual('posts', {
@@ -57,7 +60,8 @@ userSchema.methods.generateAuthToken = async function () {
         sub: user.userName,
         fullName: user.fullName,
         id: user._id,
-        bio: user.bio
+        bio: user.bio,
+        avatar: user.avatar
     }, SIGNATURE, {
         expiresIn: '30 minutes'
     })

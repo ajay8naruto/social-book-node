@@ -23,7 +23,7 @@ router.post('/post-comment', auth, async (req, res) => {
         await comment.save();
         await comment.populate({
             path: 'user',
-            select: 'fullName'
+            select: 'fullName avatar'
         })
         res.status(201).send({ message: "comment posted", comment })
     } catch (error) {
@@ -38,7 +38,7 @@ router.get('/get-post-comments', auth, async (req, res) => {
         await Promise.all(comments.map(async (comment) => {
             await comment.populate({
                 path: 'user',
-                select: 'fullName'
+                select: 'fullName avatar'
             })
         }))
         res.send({ comments })
@@ -54,7 +54,7 @@ router.get('/get-latest-comment', auth, async (req, res) => {
         await Promise.all(latestComment.map(async (comment) => {
             await comment.populate({
                 path: 'user',
-                select: 'fullName'
+                select: 'fullName avatar'
             })
         }))
         res.send({ latestComment: latestComment[0] })
