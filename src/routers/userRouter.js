@@ -19,7 +19,6 @@ router.post('/create-user', async (req, res) => {
 })
 
 router.post('/login-user', async (req, res) => {
-    console.log(req.body)
     const { userName, password } = req.body
     try {
         const user = await User.findByCredentials(userName, password)
@@ -158,10 +157,9 @@ router.post('/update-profile', auth, async (req, res) => {
 router.post('/update-password', auth, async (req, res) => {
     try {
         const { oldPassword } = req.body
-        console.log(oldPassword, req.user.userName)
 
         const user = await User.findByCredentials(req.user.userName, oldPassword)
-        console.log('user', user)
+
         if (!user) {
             return res.status(400).send({ message: "Incorrect old password" })
         }

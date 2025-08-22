@@ -12,7 +12,7 @@ const upload = multer({
         if (file.mimetype.indexOf(validType) !== -1) {
             cb(null, true)
         } else {
-            cb(new Error("Please upload valid image time"))
+            cb(new Error("Please upload image file"))
         }
     }
 })
