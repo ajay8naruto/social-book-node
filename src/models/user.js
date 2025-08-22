@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 
-const SIGNATURE = '635e18112b64dbb7acd4be7dc287fb591db89ecab9124d8c81bf09d51bdf758f'
+const SIGNATURE = process.env.JWT_SECRET
 
 const userSchema = new mongoose.Schema({
     userName: {
