@@ -114,7 +114,6 @@ router.put('/post-like-dislike', auth, async (req, res) => {
             }
         });
 
-        console.log(hasLikedBefore)
         if (hasLikedBefore) { // remove userId
             post.likes = post.likes.filter(ele => !ele.user.equals(userId))
         } else {
