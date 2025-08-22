@@ -7,10 +7,13 @@ const postRouter = require('./routers/postRouter')
 const commentRouter = require('./routers/commentRouter')
 
 const app = express();
-const PORT = process.env.port || 7000
+const PORT = process.env.PORT || 7000
 
 app.use(cors({
-    origin: 'http://localhost:5173'
+    origin: [
+        'http://localhost:5173',
+        'https://social-book-theta.vercel.app'
+    ]
 }))
 
 app.use(express.json()) // parses incoming requests to json
