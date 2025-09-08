@@ -29,7 +29,13 @@ const userSchema = new mongoose.Schema({
     }],
     avatar: {
         type: String
-    }
+    },
+    refreshTokens: [{
+        refreshToken: {
+            type: String,
+            required: true
+        }
+    }]
 })
 
 userSchema.virtual('posts', {
@@ -54,7 +60,7 @@ userSchema.statics.findByCredentials = async function (userName, password) {
 
 // available for instance of User i.e., user
 // for generating auth token on login or creating a user
-userSchema.methods.generateAuthToken = async function () {
+userSchema.methods.generateAuthToken = async function (expiryPeriod = '30 minutes') {
     const user = this;
     const token = jwt.sign({
         sub: user.userName,
@@ -63,10 +69,8 @@ userSchema.methods.generateAuthToken = async function () {
         bio: user.bio,
         avatar: user.avatar
     }, SIGNATURE, {
-        expiresIn: '30 minutes'
+        expiresIn: expiryPeriod
     })
-    user.tokens = user.tokens.concat({ token })
-    await user.save();
     return token;
 }
 

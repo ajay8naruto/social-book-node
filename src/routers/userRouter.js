@@ -3,7 +3,8 @@ const User = require('../models/user');
 const auth = require('../middleware/auth')
 const multer = require('multer')
 const path = require('path')
-const upload = require('../middleware/upload')
+const upload = require('../middleware/upload');
+const refreshAuth = require('../middleware/refreshAuth');
 
 const router = new express.Router();
 
@@ -12,6 +13,17 @@ router.post('/create-user', async (req, res) => {
         const user = new User(req.body)
         await user.save()
         const token = await user.generateAuthToken()
+        user.tokens = user.tokens.concat({ token })
+
+        const refreshToken = await user.generateAuthToken('7d')
+        user.refreshTokens = user.refreshTokens.concat({ refreshToken })
+
+        await user.save();
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            sameSite: 'None',
+            secure: true
+        })
         res.status(201).send({ accessToken: token })
     } catch (error) {
         res.status(400).send({ message: error.message })
@@ -23,9 +35,43 @@ router.post('/login-user', async (req, res) => {
     try {
         const user = await User.findByCredentials(userName, password)
         const token = await user.generateAuthToken()
+        user.tokens = user.tokens.concat({ token })
+
+        const refreshToken = await user.generateAuthToken('7d')
+        user.refreshTokens = user.refreshTokens.concat({ refreshToken })
+
+        await user.save();
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            sameSite: 'None',
+            secure: true
+        })
         res.send({ accessToken: token })
     } catch (error) {
         res.status(401).send({ message: error.message })
+    }
+})
+
+router.get('/verify-refresh-token', refreshAuth, async (req, res) => {
+    try {
+        const user = req.user;
+        const token = await user.generateAuthToken()
+        user.tokens = user.tokens.concat({ token })
+
+        const refreshToken = await user.generateAuthToken('7d')
+        user.refreshTokens = user.refreshTokens.concat({ refreshToken })
+        user.refreshTokens = user.refreshTokens.filter((refreshTokenObj) => refreshTokenObj.refreshToken !== req.oldRefreshToken)
+
+        await user.save();
+
+        res.cookie('refreshToken', refreshToken, {
+            httpOnly: true,
+            sameSite: 'None',
+            secure: true
+        })
+        res.send({ accessToken: token })
+    } catch (error) {
+
     }
 })
 

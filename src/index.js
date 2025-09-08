@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors')
+const cookieParser = require('cookie-parser')
 require('dotenv').config();
 require('./db/mongoose')
 const userRouter = require('./routers/userRouter')
@@ -9,11 +10,14 @@ const commentRouter = require('./routers/commentRouter')
 const app = express();
 const PORT = process.env.PORT || 7000
 
+// middlewares
+app.use(cookieParser())
+
 app.use(cors({
     origin: [
-        'http://localhost:5173',
         'https://social-book-theta.vercel.app'
-    ]
+    ],
+    credentials: true // required for sending cookies over cross origin requests
 }))
 
 app.use(express.json()) // parses incoming requests to json
