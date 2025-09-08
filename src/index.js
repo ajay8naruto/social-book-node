@@ -15,7 +15,7 @@ app.use(cookieParser())
 
 app.use(cors({
     origin: [
-        'http://localhost:5173'
+        'https://social-book-theta.vercel.app'
     ],
     credentials: true // required for sending cookies over cross origin requests
 }))
