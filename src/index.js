@@ -3,14 +3,18 @@ const cors = require('cors')
 const cookieParser = require('cookie-parser')
 require('dotenv').config();
 require('./db/mongoose')
+require('./db/redisClient')
 const userRouter = require('./routers/userRouter')
 const postRouter = require('./routers/postRouter')
 const commentRouter = require('./routers/commentRouter')
+const rateLimit = require('./middleware/rateLimiter')
 
 const app = express();
 const PORT = process.env.PORT || 7000
 
 // middlewares
+app.use(rateLimit)
+
 app.use(cookieParser())
 
 app.use(cors({
