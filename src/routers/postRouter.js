@@ -2,8 +2,24 @@ const express = require('express')
 const Post = require('../models/post')
 const User = require('../models/user')
 const auth = require('../middleware/auth')
+// const NodeCache = require('node-cache')
+const client = require('../db/redisClient');
 
+// const myCache = new NodeCache({ stdTTL: 60, checkperiod: 120 })
 const router = new express.Router()
+
+// function serializeForCache(data) {
+//     return JSON.stringify(
+//         JSON.parse(
+//             JSON.stringify(data, (key, value) => {
+//                 if (value && typeof value === 'object' && value._bsontype === 'ObjectID') {
+//                     return value.toString()
+//                 }
+//                 return value
+//             })
+//         )
+//     )
+// }
 
 // returns posts of current user
 router.get('/my-posts', auth, async (req, res) => {
@@ -42,9 +58,20 @@ router.get('/load-posts', auth, async (req, res) => {
         const page = parseInt(req.query.page) || 1;
         const limit = 5;
         const skip = (page - 1) * limit
-        const posts = await Post.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit)
+        let posts;
+        if (page === 1) {
+            const dataFromCache = await client.get('posts:latest');
+            if (dataFromCache) {
+                posts = JSON.parse(dataFromCache)
+                posts = posts.map(ele => new Post(ele))
+            } else {
+                posts = await Post.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit)
+                await client.set('posts:latest', JSON.stringify(posts), { EX: 60 })
+            }
+        } else {
+            posts = await Post.find({}).sort({ createdAt: -1 }).skip(skip).limit(limit)
+        }
         const totalPosts = await Post.countDocuments();
-
         await Promise.all(
             posts.map(async (post) => {
                 await post.populate({
@@ -123,7 +150,7 @@ router.put('/post-like-dislike', auth, async (req, res) => {
         if (hasLikedBefore) {
             return res.send({ isLiked: false })
         } else {
-            return res.send({ isLiked: true})
+            return res.send({ isLiked: true })
         }
 
     } catch (error) {
