@@ -8,6 +8,7 @@ const userRouter = require('./routers/userRouter')
 const postRouter = require('./routers/postRouter')
 const commentRouter = require('./routers/commentRouter')
 const rateLimit = require('./middleware/rateLimiter')
+const logger = require('./logger')
 
 const app = express();
 const PORT = process.env.PORT || 7000
@@ -32,5 +33,5 @@ app.use('/post', postRouter)
 app.use('/comment', commentRouter)
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`)
+    logger.info(`Server running on port ${PORT}`)
 })

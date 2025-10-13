@@ -1,5 +1,8 @@
 const mongoose = require('mongoose');
+const logger = require('../logger')
 
 mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log('Mongodb connected to Atlas'))
-.catch((error) => console.error('Atlas connection error', error))
+.then(() => logger.info('Mongodb connected to Atlas'))
+.catch((error) => {
+    logger.fatal(error, 'Atlas failed to connect')
+})
