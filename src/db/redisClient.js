@@ -1,18 +1,19 @@
-const redis = require('redis')
+const redis = require('redis');
+const logger = require('../logger');
 
 const client = redis.createClient({
     url: process.env.REDIS_URL
 })
 
 client.on('error', err => {
-    console.error('Error', err)
+    logger.error(err, 'Redis client error event')
 })
 
 client.connect()
     .then(res => {
-        console.log('redis connected', res)
+        logger.info('Redis client connected')
     }).catch(err => {
-        console.log('redis connection error', err)
+        logger.error(err, 'Redis client failed to connect')
     });
 
 module.exports = client;
